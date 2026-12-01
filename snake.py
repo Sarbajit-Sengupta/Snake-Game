@@ -18,7 +18,7 @@ class cube(object):
     def move(self, dirnx, dirny):
         self.dirnx = dirnx
         self.dirny = dirny
-        self.pos = (self.pos[0] + self.dirnx, self.pos[1] + self.dirny)
+        self.pos = ((self.pos[0] + dirnx) % self.rows, (self.pos[1] + dirny) % self.rows)
 
     def draw(self, surface, eyes=False):
         dis = self.w // self.rows
@@ -81,16 +81,7 @@ class snake(object):
                 if i == len(self.body) - 1:
                     self.turns.pop(p)
             else:
-                if c.dirnx == -1 and c.pos[0] <= 0:
-                    c.pos = (c.rows - 1, c.pos[1])
-                elif c.dirnx == 1 and c.pos[0] >= c.rows - 1:
-                    c.pos = (0, c.pos[1])
-                elif c.dirny == 1 and c.pos[1] >= c.rows - 1:
-                    c.pos = (c.pos[0], 0)
-                elif c.dirny == -1 and c.pos[1] <= 0:
-                    c.pos = (c.pos[0], c.rows - 1)
-                else:
-                    c.move(c.dirnx, c.dirny)
+                c.move(c.dirnx, c.dirny)
 
         return True
 
@@ -106,17 +97,8 @@ class snake(object):
         tail = self.body[-1]
         dx, dy = tail.dirnx, tail.dirny
 
-        if dx == 1 and dy == 0:
-            self.body.append(cube((tail.pos[0] - 1, tail.pos[1])))
-        elif dx == -1 and dy == 0:
-            self.body.append(cube((tail.pos[0] + 1, tail.pos[1])))
-        elif dx == 0 and dy == 1:
-            self.body.append(cube((tail.pos[0], tail.pos[1] - 1)))
-        elif dx == 0 and dy == -1:
-            self.body.append(cube((tail.pos[0], tail.pos[1] + 1)))
-
-        self.body[-1].dirnx = dx
-        self.body[-1].dirny = dy
+        position = ((tail.pos[0] - dx) % tail.rows, (tail.pos[1] - dy) % tail.rows)
+        self.body.append(cube(position, dx, dy))
 
     def draw(self, surface):
         for i, c in enumerate(self.body):
