@@ -131,17 +131,10 @@ def redrawWindow(surface):
 
 
 def randomSnack(rows, item):
-    positions = item.body
-
-    while True:
-        x = random.randrange(rows)
-        y = random.randrange(rows)
-        if len(list(filter(lambda z: z.pos == (x, y), positions))) > 0:
-            continue
-        else:
-            break
-
-    return (x, y)
+    occupied = {segment.pos for segment in item.body}
+    available = [(x, y) for x in range(rows) for y in range(rows)
+                 if (x, y) not in occupied]
+    return random.choice(available) if available else None
 
 
 def message_box(subject, content):
@@ -173,7 +166,12 @@ def main():
             return
         if s.body[0].pos == snack.pos:
             s.addCube()
-            snack = cube(randomSnack(rows, s), color=(0, 255, 0))
+            position = randomSnack(rows, s)
+            if position is None:
+                message_box('You won!', 'The board is full. Play again...')
+                s.reset((10, 10))
+                position = randomSnack(rows, s)
+            snack = cube(position, color=(0, 255, 0))
 
         for x in range(len(s.body)):
             if s.body[x].pos in list(map(lambda z: z.pos, s.body[x + 1:])):
